@@ -41,13 +41,16 @@ def build_pipeline(name: str = DEFAULT_MODEL) -> Pipeline:
             n_estimators=300, class_weight="balanced", n_jobs=-1, random_state=SEED
         ),
     }
+    # Só unigramas e sem sublinear_tf: o skl2onnx converte essas duas opções de
+    # forma diferente do sklearn (bigramas em volta de stopwords e log(1 + tf)).
+    # Custo em F1 macro na validação cruzada: 0,792 -> 0,787, dentro do desvio.
     tfidf = TfidfVectorizer(
         lowercase=True,
         stop_words="english",
-        ngram_range=(1, 2),
+        ngram_range=(1, 1),
         min_df=3,
         max_features=20_000,
-        sublinear_tf=True,
+        sublinear_tf=False,
     )
     return Pipeline([("tfidf", tfidf), ("clf", classifiers[name])])
 
