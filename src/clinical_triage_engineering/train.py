@@ -24,9 +24,8 @@ from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 
-from clinical_triage_engineering.data import LABEL_COL, PROJECT_ROOT, TEXT_COL, load_processed
+from clinical_triage_engineering.data import LABEL_COL, MODELS_DIR, PROJECT_ROOT, TEXT_COL, load_processed
 
-MODELS_DIR = PROJECT_ROOT / "models"
 SEED = 42
 DEFAULT_MODEL = "logreg"
 

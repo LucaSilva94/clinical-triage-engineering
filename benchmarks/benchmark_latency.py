@@ -18,9 +18,8 @@ import joblib
 import numpy as np
 import onnxruntime as ort
 
-from clinical_triage_engineering.data import TEXT_COL, load_processed
-from clinical_triage_engineering.export_onnx import predict_onnx
-from clinical_triage_engineering.train import MODELS_DIR
+from clinical_triage_engineering.data import MODELS_DIR, TEXT_COL, load_processed
+from clinical_triage_engineering.predict import predict_onnx
 
 ROUNDS = 10
 WARMUP = 100

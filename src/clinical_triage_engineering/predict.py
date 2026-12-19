@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import sys
 
+import numpy as np
 import onnxruntime as ort
 import pandas as pd
 
-from clinical_triage_engineering.data import RAW_DIR
-from clinical_triage_engineering.export_onnx import predict_onnx
-from clinical_triage_engineering.train import MODELS_DIR
+from clinical_triage_engineering.data import MODELS_DIR, RAW_DIR
+
+
+def predict_onnx(session: ort.InferenceSession, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    labels, probabilities = session.run(None, {"text": np.array(texts, dtype=object).reshape(-1, 1)})
+    return labels, probabilities
 
 
 def main() -> None:

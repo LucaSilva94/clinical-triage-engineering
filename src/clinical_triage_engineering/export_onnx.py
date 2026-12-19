@@ -15,8 +15,8 @@ from skl2onnx import to_onnx
 from skl2onnx.common.data_types import StringTensorType
 from sklearn.pipeline import Pipeline
 
-from clinical_triage_engineering.data import TEXT_COL, load_processed
-from clinical_triage_engineering.train import MODELS_DIR
+from clinical_triage_engineering.data import MODELS_DIR, TEXT_COL, load_processed
+from clinical_triage_engineering.predict import predict_onnx
 
 # Equivalente ao padrão do sklearn (\b\w\w+\b) para texto ASCII. Sem isto, o
 # skl2onnx usa uma regex que aceita tokens de 1 letra e altera os bigramas.
@@ -34,11 +34,6 @@ def convert(model: Pipeline) -> bytes:
     }
     onnx_model = to_onnx(model, initial_types=[("text", StringTensorType([None, 1]))], options=options)
     return onnx_model.SerializeToString()
-
-
-def predict_onnx(session: ort.InferenceSession, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
-    labels, probabilities = session.run(None, {"text": np.array(texts, dtype=object).reshape(-1, 1)})
-    return labels, probabilities
 
 
 def check_parity(model: Pipeline, session: ort.InferenceSession, texts: list[str]) -> dict:
