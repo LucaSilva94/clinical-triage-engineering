@@ -1,0 +1,51 @@
+{
+  "environment": {
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16",
+    "onnxruntime": "1.32.0",
+    "rounds": 10
+  },
+  "batch_1": {
+    "sklearn": {
+      "calls": 5000,
+      "mean_ms": 0.6209,
+      "p50_ms": 0.5873,
+      "p95_ms": 0.9168,
+      "p99_ms": 1.1507
+    },
+    "onnx": {
+      "calls": 5000,
+      "mean_ms": 0.1461,
+      "p50_ms": 0.1369,
+      "p95_ms": 0.2178,
+      "p99_ms": 0.3226
+    },
+    "speedup_p50": 4.29,
+    "speedup_p50_round_range": [
+      3.54,
+      4.66
+    ]
+  },
+  "batch_32": {
+    "sklearn": {
+      "calls": 300,
+      "mean_ms": 4.831,
+      "p50_ms": 4.4742,
+      "p95_ms": 6.7,
+      "p99_ms": 7.6578
+    },
+    "onnx": {
+      "calls": 300,
+      "mean_ms": 4.2006,
+      "p50_ms": 3.9329,
+      "p95_ms": 5.4131,
+      "p99_ms": 7.0156
+    },
+    "speedup_p50": 1.14,
+    "speedup_p50_round_range": [
+      0.89,
+      1.62
+    ]
+  }
+}
