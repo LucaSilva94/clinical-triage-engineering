@@ -7,13 +7,14 @@ Uso:
 
 from __future__ import annotations
 
+import csv
 import sys
+from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-import pandas as pd
 
-from clinical_triage_engineering.data import MODELS_DIR, RAW_DIR
+from clinical_triage_engineering.paths import MODELS_DIR, RAW_DIR
 
 
 def predict_onnx(session: ort.InferenceSession, texts: list[str]) -> tuple[np.ndarray, np.ndarray]:
@@ -21,13 +22,19 @@ def predict_onnx(session: ort.InferenceSession, texts: list[str]) -> tuple[np.nd
     return labels, probabilities
 
 
+def load_label_names(path: Path = RAW_DIR / "medical_tc_labels.csv") -> list[str]:
+    """Nomes das condições na ordem crescente das labels (1 a 5), a mesma das colunas de probabilidade."""
+    with path.open(encoding="utf-8") as f:
+        rows = sorted(csv.DictReader(f), key=lambda row: int(row["condition_label"]))
+    return [row["condition_name"] for row in rows]
+
+
 def main() -> None:
     model_path = MODELS_DIR / "model.onnx"
     if not model_path.exists():
         raise SystemExit("models/model.onnx nao existe: rode a limpeza, o treino e a exportacao antes (ver README).")
     session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
-    # as colunas de probabilidade seguem a ordem crescente das labels (1 a 5)
-    names = pd.read_csv(RAW_DIR / "medical_tc_labels.csv").sort_values("condition_label")["condition_name"].tolist()
+    names = load_label_names()
 
     def show(text: str) -> None:
         _, probabilities = predict_onnx(session, [text])
