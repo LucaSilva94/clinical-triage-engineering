@@ -19,10 +19,9 @@ from pathlib import Path
 
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-RAW_DIR = PROJECT_ROOT / "data"
+from clinical_triage_engineering.paths import MODELS_DIR, PROJECT_ROOT, RAW_DIR  # noqa: F401
+
 PROCESSED_DIR = RAW_DIR / "processed"
-MODELS_DIR = PROJECT_ROOT / "models"
 
 TEXT_COL = "text"
 LABEL_COL = "label"

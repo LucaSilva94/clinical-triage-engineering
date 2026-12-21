@@ -88,6 +88,66 @@ uv run python benchmarks/benchmark_latency.py
 
 **Decisão de projeto:** a primeira versão usava pares de palavras e `sublinear_tf`, que o `skl2onnx` converte de forma diferente do scikit-learn. As classes coincidiam em 99,4% dos textos, mas as probabilidades divergiam em até 0,07. Removemos as duas opções, e o F1 na validação cruzada foi de 0,792 para 0,787.
 
+## API e Docker
+
+API REST (FastAPI) que serve o modelo ONNX em tempo real. O modelo é carregado uma única vez na inicialização; sem `models/model.onnx`, a API não sobe.
+
+| Endpoint | Descrição |
+|---|---|
+| `POST /predict` | Recebe `{"texto": "..."}` e retorna a condição, as probabilidades e a versão do modelo. Texto vazio retorna 422. |
+| `GET /` | Descrição da API e dos endpoints. |
+| `GET /health` | Status e versão do modelo. |
+| `GET /docs` | Documentação interativa (Swagger). |
+
+Rodar localmente, sem Docker:
+
+```bash
+uv run uvicorn clinical_triage_engineering.api:app
+```
+
+Com Docker (gere o modelo antes, ver [Como executar o modelo](#como-executar-o-modelo), pois ele é copiado para a imagem):
+
+```bash
+docker build -t clinical-triage-api .
+docker run --rm -p 8000:8000 clinical-triage-api
+```
+
+```bash
+curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
+  -d '{"texto": "Acute myocardial infarction with ST elevation."}'
+```
+
+```json
+{"label": 4, "condicao": "cardiovascular diseases",
+ "probabilidades": {"neoplasms": 0.0232, "digestive system diseases": 0.0328, "nervous system diseases": 0.0378,
+                    "cardiovascular diseases": 0.7915, "general pathological conditions": 0.1147},
+ "versao_modelo": "20261220T233341Z"}
+```
+
+As dependências de treino (scikit-learn, skl2onnx, pandas...) ficam no grupo `train` do `pyproject.toml`. O `uv sync` instala tudo, mas a imagem instala só o necessário para a inferência (FastAPI, uvicorn, ONNX Runtime). A imagem roda com usuário não-root e tem `HEALTHCHECK` no `/health`.
+
+### Baseline de latência da API
+
+Latência ponta a ponta (HTTP + validação + inferência) com a API no container: 2.000 requisições sequenciais com 1 texto, conexão reaproveitada, após 100 de aquecimento.
+
+| p50 | p95 | p99 |
+|---|---|---|
+| 0,58 ms | 1,02 ms | 1,77 ms |
+
+Os números dependem da máquina. Para repetir, com o container rodando:
+
+```bash
+uv run python benchmarks/benchmark_api.py http://localhost:8000
+```
+
+## Testes
+
+```bash
+uv run pytest
+```
+
+Os testes não dependem de `models/`: treinam um modelo pequeno (100 textos por classe), exportam para ONNX num diretório temporário e testam a API com ele. Cobrem a limpeza dos dados, o treino, a paridade sklearn vs ONNX, o `/health`, o `/predict` (válido e payloads inválidos, que retornam 422), a API recusando subir sem modelo e os comandos de terminal (`main()` de limpeza, exportação e predição). O relatório de cobertura sai junto com o `pytest` (88% hoje).
+
 ## Limitações
 
 - O modelo prevê a área da doença, **não a urgência** do caso.
