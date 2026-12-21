@@ -95,6 +95,7 @@ API REST (FastAPI) que serve o modelo ONNX em tempo real. O modelo é carregado 
 | Endpoint | Descrição |
 |---|---|
 | `POST /predict` | Recebe `{"texto": "..."}` e retorna a condição, as probabilidades e a versão do modelo. Texto vazio retorna 422. |
+| `GET /` | Descrição da API e dos endpoints. |
 | `GET /health` | Status e versão do modelo. |
 | `GET /docs` | Documentação interativa (Swagger). |
 

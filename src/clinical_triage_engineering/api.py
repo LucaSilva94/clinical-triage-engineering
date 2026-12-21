@@ -65,6 +65,21 @@ class PredictResponse(BaseModel):
     versao_modelo: str
 
 
+@app.get("/")
+def index() -> dict:
+    """Descrição da API e dos endpoints."""
+    return {
+        "nome": app.title,
+        "descricao": app.description,
+        "versao_modelo": state["version"],
+        "endpoints": {
+            "POST /predict": "Classifica um texto médico em inglês: {'texto': '...'}",
+            "GET /health": "Status da API e versão do modelo",
+            "GET /docs": "Documentação interativa (Swagger)",
+        },
+    }
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "versao_modelo": state["version"]}
