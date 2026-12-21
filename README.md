@@ -140,6 +140,14 @@ Os números dependem da máquina. Para repetir, com o container rodando:
 uv run python benchmarks/benchmark_api.py http://localhost:8000
 ```
 
+## Testes
+
+```bash
+uv run pytest
+```
+
+Os testes não dependem de `models/`: treinam um modelo pequeno (100 textos por classe), exportam para ONNX num diretório temporário e testam a API com ele. Cobrem a limpeza dos dados, o treino, a paridade sklearn vs ONNX, o `/health`, o `/predict` (válido e payloads inválidos, que retornam 422), a API recusando subir sem modelo e os comandos de terminal (`main()` de limpeza, exportação e predição). O relatório de cobertura sai junto com o `pytest` (88% hoje).
+
 ## Limitações
 
 - O modelo prevê a área da doença, **não a urgência** do caso.

@@ -23,8 +23,11 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "jupyter>=1.1.1",
     "pandas>=3.1.2",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
 ]
 train = [
     "joblib>=1.6.0",
@@ -37,3 +40,9 @@ train = [
 [tool.uv]
 # `uv sync` instala tudo (treino + notebook); a imagem Docker usa --no-default-groups
 default-groups = ["dev", "train"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=clinical_triage_engineering --cov-report=term-missing"
+# aviso do skl2onnx ao importar um modulo experimental do sklearn; nao afeta o modelo
+filterwarnings = ["ignore:Since version 1.10, it is not needed to import enable_iterative_imputer"]
